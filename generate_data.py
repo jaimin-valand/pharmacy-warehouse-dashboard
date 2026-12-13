@@ -1,4 +1,5 @@
 from pathlib import Path
+from datetime import timedelta
 
 import numpy as np
 import pandas as pd
@@ -83,7 +84,7 @@ def generate_data(output_dir=DATA_DIR, seed=2026):
                     "inventory_id": f"INV-{len(inventory_rows) + 1:05d}", "product_id": product["product_id"],
                     "warehouse_id": warehouse_id,
                     "batch_number": f"{product['product_id'][-3:]}-{warehouse_index + 1}{batch_index}-{rng.integers(1000, 9999)}",
-                    "quantity": int(quantity), "expiry_date": (today + pd.Timedelta(days=expiry_offset)).date().isoformat(),
+                    "quantity": int(quantity), "expiry_date": (today + timedelta(days=expiry_offset)).date().isoformat(),
                     "last_updated": today.date().isoformat(),
                 })
     inventory = pd.DataFrame(inventory_rows)
@@ -95,7 +96,7 @@ def generate_data(output_dir=DATA_DIR, seed=2026):
         product = products.iloc[int(rng.integers(0, len(products)))]
         quantity = int(rng.lognormal(mean=3.5, sigma=.65))
         order_rows.append({
-            "order_id": f"ORD-{order_index + 1:05d}", "order_date": (start + pd.Timedelta(days=int(rng.integers(0, date_span + 1)))).date().isoformat(),
+            "order_id": f"ORD-{order_index + 1:05d}", "order_date": (start + timedelta(days=int(rng.integers(0, date_span + 1)))).date().isoformat(),
             "product_id": product["product_id"], "warehouse_id": str(rng.choice(warehouse_ids)),
             "quantity": quantity, "forecast_quantity": max(1, int(quantity * rng.normal(1, .13))),
         })
@@ -106,10 +107,10 @@ def generate_data(output_dir=DATA_DIR, seed=2026):
         product = products.iloc[int(rng.integers(0, len(products)))]
         supplier_id = product["supplier_id"]
         historical_rate = suppliers.loc[suppliers["supplier_id"] == supplier_id, "historical_on_time_rate"].iloc[0]
-        order_date = start + pd.Timedelta(days=int(rng.integers(0, date_span + 1)))
-        expected = order_date + pd.Timedelta(days=int(rng.integers(5, 13)))
+        order_date = start + timedelta(days=int(rng.integers(0, date_span + 1)))
+        expected = order_date + timedelta(days=int(rng.integers(5, 13)))
         on_time = bool(rng.random() < historical_rate)
-        actual = expected + pd.Timedelta(days=int(rng.integers(-2, 1) if on_time else rng.integers(1, 8)))
+        actual = expected + timedelta(days=int(rng.integers(-2, 1) if on_time else rng.integers(1, 8)))
         shipment_rows.append({
             "shipment_id": f"SHP-{shipment_index + 1:05d}", "supplier_id": supplier_id,
             "product_id": product["product_id"], "warehouse_id": str(rng.choice(warehouse_ids)),
